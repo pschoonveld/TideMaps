@@ -1,0 +1,9 @@
+// "Brought to you by" sponsors, shown one at a time in the bottom bar.
+// logo: path to an image in img/sponsors/ (SVG or PNG, about 3:1, transparent background works best).
+//       Leave it empty to show the name as text.
+// url:  where a tap goes. Leave empty for no link.
+export const SPONSORS = [
+  { name: 'Flagship Yacht Sales', logo: '', url: '' },
+  { name: 'Burgee Boat Cannon', logo: '', url: '' },
+];
+export const ROTATE_SECONDS = 8;

@@ -32,7 +32,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -r index.html css js data _site/
+          cp -r index.html css js img data _site/
           rm -rf _site/data/.cache
       - uses: actions/upload-pages-artifact@v3
         with:

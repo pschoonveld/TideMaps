@@ -1,4 +1,5 @@
 import { Tides } from './tides.js';
+import { SPONSORS, ROTATE_SECONDS } from './sponsors.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -482,6 +483,23 @@ $('#locate').addEventListener('click', () => {
     { enableHighAccuracy: false, timeout: 8000 },
   );
 });
+
+// ---------- sponsors ----------
+{
+  const a = $('#sponsorLink');
+  let i = Math.floor(Math.random() * SPONSORS.length);
+  const show = () => {
+    const sp = SPONSORS[i % SPONSORS.length];
+    a.textContent = '';
+    if (sp.logo) { const img = new Image(); img.src = sp.logo; img.alt = sp.name; a.append(img); } else a.textContent = sp.name;
+    if (sp.url) a.href = sp.url; else a.removeAttribute('href');
+    a.classList.remove('out');
+  };
+  if (SPONSORS.length) {
+    show();
+    if (SPONSORS.length > 1) setInterval(() => { a.classList.add('out'); setTimeout(() => { i++; show(); }, 400); }, ROTATE_SECONDS * 1000);
+  } else $('#sponsor').hidden = true;
+}
 
 // keep sheets sitting above the date/time dock
 const dockRO = new ResizeObserver(() => document.documentElement.style.setProperty('--dock-h', $('#dock').offsetHeight + 'px'));

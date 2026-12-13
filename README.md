@@ -57,6 +57,7 @@ The included GitHub Actions workflow (`.github/workflows/pages.yml`) pulls fresh
 - `css/app.css`: styles, mobile first, with a side panel layout from 760px wide.
 - `js/tides.js`: loads data and interpolates currents.
 - `js/app.js`: map, arrows, decluttering, date and time dock, station card, passage plan, search.
+- `js/sponsors.js`: the "Brought to you by" sponsors that rotate in the bottom bar. Put logo files in `img/sponsors/` and set `logo` and `url`.
 - `scripts/fetch-noaa.mjs`: data builder (Node 20+, no dependencies).
 
 When several stations would overlap on screen, only the one with the strongest current is drawn, so zooming out keeps the busiest water visible without clutter. This can be switched off under the layers button.
