@@ -12,13 +12,14 @@ const state = {
   base: saved.base || 'sat',
   declutter: saved.declutter ?? true,
   selected: null,
+  ref: saved.ref || null,
   trip: saved.trip || { depart: null, speed: 6.5, legs: [] },
 };
 const save = () => {
   try {
     const c = map.getCenter();
     localStorage.setItem(STORE, JSON.stringify({
-      base: state.base, declutter: state.declutter, trip: state.trip,
+      base: state.base, declutter: state.declutter, trip: state.trip, ref: state.ref,
       view: [+c.lat.toFixed(4), +c.lng.toFixed(4), map.getZoom()],
     }));
   } catch { /* storage unavailable */ }
@@ -230,22 +231,32 @@ $('#play').addEventListener('click', () => {
   playTimer = setInterval(() => setTime(state.t + 10 * MIN), 400);
 });
 
-// Strip under the time slider: the current curve for the selected station
-// (or the strongest one in view), so slack and max times are visible while scrubbing.
-let stripSeq = 0;
-async function drawStrip() {
-  const seq = ++stripSeq;
-  const el = $('#tideStrip');
-  let id = state.selected && Tides.station(state.selected) ? state.selected : null;
-  if (!id) {
-    let best = null;
-    for (const [k, c] of visible) if (!best || Math.abs(c.v) > Math.abs(best.v)) best = { id: k, v: c.v };
-    id = best && best.id;
+// Strip under the time slider: the day's current curve at one reference station, so slack and
+// max times are visible while scrubbing. The reference only changes when you open a station
+// (or, before you have opened any, it is the station nearest the map centre), so it stays put
+// while the time moves.
+let stripKey = '';
+function pickRef() {
+  if (state.ref && Tides.station(state.ref)) return state.ref;
+  const c = map.getCenter();
+  let best = null, bd = Infinity;
+  for (const id of visible.keys()) {
+    const st = Tides.station(id);
+    const d = (st.lat - c.lat) ** 2 + ((st.lng - c.lng) * Math.cos(c.lat * Math.PI / 180)) ** 2;
+    if (d < bd) { bd = d; best = id; }
   }
-  if (!id) { el.innerHTML = ''; return; }
+  if (best) { state.ref = best; save(); }
+  return best;
+}
+async function drawStrip() {
+  const el = $('#tideStrip');
+  const id = pickRef();
   const d0 = dayStart(state.t);
+  const key = id + ':' + d0;
+  if (!id || key === stripKey) return;
+  stripKey = key;
   const ev = await Tides.eventsFor(id, d0 - DAY / 4, d0 + DAY * 1.25);
-  if (seq !== stripSeq) return;
+  if (stripKey !== key) return;
   const W = 288, H = 26, mid = H / 2;
   let max = 0.5;
   const pts = [];
@@ -253,15 +264,18 @@ async function drawStrip() {
   const y = (v) => mid - (v / max) * (mid - 2);
   const area = (sign) => `M0 ${mid} ` + pts.map((v, i) => `L${i} ${y(sign * v > 0 ? v : 0).toFixed(1)}`).join(' ') + ` L${W} ${mid}Z`;
   const st = Tides.station(id);
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Current through the day at ${esc(st.name)}">` +
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` +
     `<path d="${area(1)}" fill="var(--flood)" opacity=".55"/><path d="${area(-1)}" fill="var(--ebb)" opacity=".55"/>` +
     `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="currentColor" opacity=".25" stroke-width=".5"/></svg>`;
-  el.title = `Current at ${st.name}: flood above the line, ebb below`;
+  $('#refName').textContent = st.name;
+  $('#refName').title = `Current curve at ${st.name}: flood above the line, ebb below. `;
+  $('#refName').dataset.id = id;
 }
 
 // ---------- station sheet ----------
 async function openStation(id, { fly } = {}) {
   state.selected = id;
+  state.ref = id;
   $('#trip').hidden = true;
   $('#sheet').hidden = false;
   const st = Tides.station(id);
@@ -282,7 +296,7 @@ async function renderStation(id, full) {
   const inTrip = state.trip.legs.some((l) => l.id === id);
 
   // 24h curve
-  const W = 360, H = 140, top = 12, bot = 118, mid = (top + bot) / 2;
+  const W = 360, H = 84, top = 8, bot = 68, mid = (top + bot) / 2;
   let max = 0.5; const pts = [];
   for (let i = 0; i <= 144; i++) { const vv = Tides.velocityFromEvents(ev, d0 + i * 10 * MIN) ?? 0; pts.push(vv); max = Math.max(max, Math.abs(vv)); }
   max = Math.ceil(max);
@@ -297,22 +311,21 @@ async function renderStation(id, full) {
     `<path d="${line}" fill="none" stroke="currentColor" stroke-width="2"/>${dots}` +
     `<line x1="${nowX}" x2="${nowX}" y1="${top - 6}" y2="${bot + 4}" stroke="var(--magenta)" stroke-width="2.5"/>${ticks}</svg>`;
 
-  const rows = today.map((e) => {
-    const kind = e[1] === 0 ? 'Slack' : e[1] > 0 ? 'Max flood' : 'Max ebb';
+  const cells = today.map((e) => {
     const cls = e[1] === 0 ? 'slack' : e[1] > 0 ? 'flood' : 'ebb';
-    return `<tr class="${e[0] < state.t ? 'past' : ''}"><td>${fmtTime(e[0])}</td><td class="${cls}">${kind}</td><td>${e[1] === 0 ? '' : Math.abs(e[1]).toFixed(1) + ' kt ' + compass(e[1] > 0 ? st.flood : st.ebb)}</td></tr>`;
+    const what = e[1] === 0 ? 'Slack' : `${e[1] > 0 ? 'Flood' : 'Ebb'} ${Math.abs(e[1]).toFixed(1)} ${compass(e[1] > 0 ? st.flood : st.ebb)}`;
+    return `<li class="${e[0] < state.t ? 'past' : ''}"><b>${fmtTime(e[0]).replace(/\s?([AP])M/, (_, p) => p.toLowerCase())}</b><span class="${cls}">${what}</span></li>`;
   }).join('');
+  const nowLine = v == null ? '<span>No prediction for this time</span>' :
+    `${arrowSVG(v, dir, 26, v > 0 ? 'var(--flood)' : v < 0 ? 'var(--ebb)' : null)}<b class="${k}">${Math.abs(v).toFixed(1)} kt ${k}${k !== 'slack' ? ' ' + compass(dir) : ''}</b>`;
 
   $('#sheetBody').innerHTML =
-    `<h2>${esc(st.name)}</h2>` +
-    `<p class="sub">NOAA ${esc(st.id)}${st.depth ? ` · ${esc(st.depth)} ft depth` : ''} · flood ${compass(st.flood)} ${st.flood ?? ''}°, ebb ${compass(st.ebb)} ${st.ebb ?? ''}°</p>` +
-    (v == null ? `<p>No prediction for this time.</p>` :
-      `<div class="now">${arrowSVG(v, dir, 52, v > 0 ? 'var(--flood)' : 'var(--ebb)')}<div><div class="big">${Math.abs(v).toFixed(1)}<small>kt</small></div>` +
-      `<div class="kind ${k}">${k === 'slack' ? 'Slack' : k === 'flood' ? 'Flooding' : 'Ebbing'}${k !== 'slack' ? ' toward ' + compass(dir) : ''} · ${fmtDayTime(state.t)}</div></div></div>`) +
+    `<h2 title="${esc(st.name)}">${esc(st.name)}</h2>` +
+    `<div class="now">${nowLine}<span class="meta">${esc(st.id)}${st.depth ? ` · ${esc(st.depth)} ft` : ''} · fl ${st.flood ?? '–'}° eb ${st.ebb ?? '–'}°</span></div>` +
     curve +
-    `<table class="ev"><thead><tr><th>${fmtDay(d0)}</th><th>Event</th><th>Speed · times ${tzName(d0)}</th></tr></thead><tbody>${rows}</tbody></table>` +
-    `<div class="row"><button class="primary" id="tripToggle">${inTrip ? 'Remove from plan' : 'Add to passage plan'}</button>` +
-    `<a href="https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=${encodeURIComponent(st.id)}_${encodeURIComponent(st.bin)}" target="_blank" rel="noopener">NOAA page</a>` +
+    `<p class="evh">${fmtDay(d0)} · times ${tzName(d0)}</p><ul class="ev">${cells}</ul>` +
+    `<div class="row"><button class="primary" id="tripToggle">${inTrip ? '− Plan' : '+ Plan'}</button>` +
+    `<a href="https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=${encodeURIComponent(st.id)}_${encodeURIComponent(st.bin)}" target="_blank" rel="noopener">NOAA</a>` +
     `<button id="copyLink">Copy link</button></div>`;
 
   $('#tripToggle').addEventListener('click', () => { toggleTrip(id); renderStation(id); });

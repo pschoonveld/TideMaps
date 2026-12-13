@@ -29,7 +29,7 @@ button{cursor:pointer}
 /* header */
 #top{position:fixed;z-index:1000;top:calc(8px + var(--safe-t));left:8px;right:8px;display:flex;gap:8px;align-items:center}
 .brand{flex:none;font:700 22px/44px 'Barlow Condensed',sans-serif;color:#fff;text-decoration:none;background:var(--sea);border-radius:22px;padding:0 14px;box-shadow:var(--shadow)}
-.brand b{color:#ffd6ec;font-weight:700}
+.brand b{color:#7fd0e3;font-weight:700}
 .search{flex:1;position:relative;max-width:420px}
 #q{width:100%;height:44px;border:0;border-radius:22px;padding:0 16px;background:var(--panel);box-shadow:var(--shadow);font-size:16px}
 #results{position:absolute;top:50px;left:0;right:0;margin:0;padding:6px 0;list-style:none;background:var(--panel);border-radius:14px;box-shadow:var(--shadow);max-height:50vh;overflow:auto}
@@ -63,6 +63,7 @@ button{cursor:pointer}
 #time::-moz-range-track{height:38px;background:none}
 #time::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:38px;border-radius:3px;background:var(--magenta);box-shadow:0 0 0 3px var(--panel)}
 #time::-moz-range-thumb{width:6px;height:38px;border:0;border-radius:3px;background:var(--magenta);box-shadow:0 0 0 3px var(--panel)}
+.ref{position:absolute;left:6px;top:-1px;z-index:2;max-width:60%;border:0;background:none;padding:0 4px;font-size:11px;line-height:28px;color:var(--ink);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px}
 .ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
@@ -72,26 +73,25 @@ button{cursor:pointer}
 .ghost{background:none!important;color:var(--muted)}
 
 /* sheets */
-.sheet{position:fixed;z-index:1100;left:0;right:0;bottom:calc(var(--dock-h,170px) - 14px);max-height:min(calc(100dvh - var(--dock-h,170px) - 60px),52dvh);overflow:auto;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:var(--shadow);padding:18px 16px 28px}
+.sheet{position:fixed;z-index:1100;left:0;right:0;bottom:calc(var(--dock-h,170px) - 14px);max-height:min(calc(100dvh - var(--dock-h,170px) - 60px),52dvh);overflow:auto;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:var(--shadow);padding:10px 12px 22px}
 body:has(.sheet:not([hidden])) .fab{display:none}
-.sheet h2{margin:0 44px 2px 0;font:700 26px/1.1 'Barlow Condensed',sans-serif}
-.sheet .close{position:absolute;top:12px;right:12px}
-.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
-.now{display:flex;align-items:center;gap:14px;margin:6px 0 10px}
-.now .big{font:700 46px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.now .big small{font-size:20px;margin-left:2px}
-.now .kind{font-weight:600}
-.now svg{width:52px;height:52px;flex:none}
+.sheet h2{margin:0 40px 0 0;font:700 20px/1.15 'Barlow Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .close{position:absolute;top:8px;right:8px;width:34px;height:34px;font-size:20px}
+#trip h2{font-size:24px;white-space:normal}
+.now{display:flex;align-items:center;gap:6px;margin:2px 0 0;font-size:15px;flex-wrap:wrap}
+.now svg{width:26px;height:26px;flex:none}
+.now .meta{color:var(--muted);font-size:13px;margin-left:auto}
 .flood{color:var(--flood)}.ebb{color:var(--ebb)}.slack{color:var(--muted)}
-.curve{width:100%;height:140px;display:block;margin:4px 0 8px}
-.curve text{font-size:11px;fill:var(--muted)}
-table.ev{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-table.ev td,table.ev th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
-table.ev th{font-size:13px;color:var(--muted);font-weight:500}
-table.ev td:last-child,table.ev th:last-child{text-align:right}
-table.ev tr.past td{opacity:.5}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.row button,.row a{height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--chip);font-weight:600;display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.curve{width:100%;height:84px;display:block;margin:2px 0}
+.curve text{font-size:10px;fill:var(--muted)}
+.evh{margin:0 0 4px;font-size:12px;color:var(--muted)}
+ul.ev{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ul.ev li{background:var(--chip);border-radius:8px;padding:4px 6px;line-height:1.2;font-variant-numeric:tabular-nums}
+ul.ev b{display:block;font-size:14px}
+ul.ev span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ul.ev li.past{opacity:.45}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.row button,.row a{height:36px;padding:0 14px;border-radius:18px;font-size:15px;border:0;background:var(--chip);font-weight:600;display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .row .primary{background:var(--magenta);color:#fff}
 .hint{color:var(--muted);font-size:14px;margin:4px 0 12px}
 .trip-in{display:flex;gap:12px;flex-wrap:wrap}
@@ -112,7 +112,7 @@ table.ev tr.past td{opacity:.5}
 
 .cur-m svg{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9))}
 .cur-m span{position:absolute;left:50%;top:100%;transform:translate(-50%,1px);font:700 13px/1 'Barlow Condensed',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
-.cur-m.sel span{color:#ffd6ec}
+.cur-m.sel span{color:#7fd0e3}
 .trip-line{stroke:var(--magenta)}
 
 #status{position:fixed;z-index:1200;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);background:var(--panel);border-radius:18px;padding:6px 14px;font-size:14px;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;pointer-events:none}
@@ -120,7 +120,7 @@ table.ev tr.past td{opacity:.5}
 
 @media (min-width:760px){
   #dock{left:12px;right:auto;bottom:12px;width:440px;border-radius:18px}
-  .sheet{left:auto;right:12px;bottom:12px;top:calc(64px + var(--safe-t));width:400px;max-height:none;border-radius:18px}
+  .sheet{left:auto;right:12px;bottom:auto;top:calc(64px + var(--safe-t));width:400px;max-height:calc(100dvh - 80px);border-radius:18px}
   .fab{bottom:calc(220px + var(--safe-b));right:12px;left:auto}
   .leaflet-bottom.leaflet-right{right:0}
 }
