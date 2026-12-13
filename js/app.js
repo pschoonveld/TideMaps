@@ -40,7 +40,7 @@ const kindLabel = (v) => Math.abs(v) < 0.1 ? 'slack' : v > 0 ? 'flood' : 'ebb';
 // ---------- map ----------
 const map = L.map('map', { zoomControl: false, worldCopyJump: true, minZoom: 4 });
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-map.attributionControl.setPrefix('Currents: NOAA CO-OPS predictions, not for navigation');
+map.attributionControl.setPrefix('Currents: NOAA CO-OPS predictions');
 L.control.scale({ position: 'bottomright', imperial: true, metric: false, maxWidth: 120 }).addTo(map);
 
 const layers = {
@@ -52,7 +52,7 @@ const layers = {
   }),
   chart: L.tileLayer.wms('https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/WMSServer', {
     layers: '0,1,2,3,4,5,6,7', format: 'image/png', transparent: true, version: '1.3.0', maxZoom: 19,
-    attribution: 'Charts: NOAA Office of Coast Survey. Not for navigation.',
+    attribution: 'Charts: NOAA Office of Coast Survey',
   }),
 };
 let tileOk = false, tileErr = 0, fallback = null;
@@ -150,14 +150,15 @@ async function render() {
       cand.push({ st, v, dir: v >= 0 ? st.flood : st.ebb });
     }
   }
-  // Declutter: strongest current first; skip any station within 46px of one already shown.
+  // Declutter: stations with the strongest predicted current over the whole year win, so the same
+  // arrows stay on screen as the time changes; skip any station within 46px of one already shown.
   let keep = cand;
   if (state.declutter) {
     const R2 = 46 * 46;
     keep = [];
     const pts = [];
     const sorted = cand.map((c) => ({ c, p: map.latLngToContainerPoint([c.st.lat, c.st.lng]) }))
-      .sort((a, b) => (b.c.st.id === state.selected) - (a.c.st.id === state.selected) || Math.abs(b.c.v) - Math.abs(a.c.v));
+      .sort((a, b) => (b.c.st.id === state.selected) - (a.c.st.id === state.selected) || (b.c.st.peak ?? 0) - (a.c.st.peak ?? 0) || (a.c.st.id < b.c.st.id ? -1 : 1));
     for (const { c, p } of sorted) {
       if (pts.some((q) => (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < R2)) continue;
       pts.push(p); keep.push(c);

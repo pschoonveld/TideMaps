@@ -43,7 +43,7 @@ v = v1 + (v2 - v1) * (cos(pi * (f + 1)) + 1) / 2,   f = (t - t1) / (t2 - t1)
 - Nautical chart: NOAA ENC chart display service (WMS), `gis.charttools.noaa.gov`.
 - Chart over satellite: the chart at 70% over the imagery.
 
-Neither needs an API key. Both are free to use with attribution, which the map shows. Charts are for planning, not navigation.
+Neither needs an API key. Both are free to use with attribution, which the map shows.
 
 ## Deploy
 

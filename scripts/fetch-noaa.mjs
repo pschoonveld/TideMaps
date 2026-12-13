@@ -165,6 +165,8 @@ async function main() {
   const list = ok.map((s) => ({
     id: s.id, name: s.name, lat: s.lat, lng: s.lng, bin: s.bin, depth: s.depth,
     flood: s.result.flood, ebb: s.result.ebb, cell: s.cell,
+    // strongest flood or ebb in the whole range (knots): the site uses it to pick which arrow to keep when they overlap
+    peak: Math.max(...s.result.events.map((e) => Math.abs(e[1]))) / 100,
   }));
   await writeFile(path.join(outDir, 'stations.json'), JSON.stringify(list));
   await writeFile(path.join(outDir, 'meta.json'), JSON.stringify({
