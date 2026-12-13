@@ -69,9 +69,10 @@ Links can open a station at a time: `?s=ACT2201&t=2027-07-04T14:00`, or a view: 
 The workflow also uploads the built site over FTPS when these repository secrets are set
 (Settings → Secrets and variables → Actions):
 
-- `FTP_SERVER` — the hosting FTP host, e.g. `ftp.tidemaps.com`
-- `FTP_USERNAME` / `FTP_PASSWORD` — the cPanel FTP login
-- `FTP_SERVER_DIR` (optional) — web root relative to that login, default `public_html/`
+- `FTP_SERVER` — the hosting server name GoDaddy shows under FTP → How to connect
+  (its TLS certificate is issued for that name, not for ftp.tidemaps.com)
+- `FTP_USERNAME` / `FTP_PASSWORD` — an FTP account whose folder is the site's web root (`public_html`)
+- `FTP_SERVER_DIR` (optional) — folder relative to that login's home, default `./`
 
 Only files the workflow uploaded itself are ever updated or removed, so the other sites in
 `public_html` are left alone.
