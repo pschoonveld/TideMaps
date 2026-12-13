@@ -1,4 +1,5 @@
-# Builds a fresh year of NOAA current predictions and publishes the site to GitHub Pages.
+# Builds a fresh year of NOAA current predictions and publishes the site to GitHub Pages,
+# and to the GoDaddy hosting for tidemaps.com over FTPS when the FTP_* secrets are set.
 # Runs on every push to main and on the 1st of each month, so the data window keeps rolling forward.
 name: Build data and deploy
 
@@ -21,7 +22,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
+    env:
+      HAS_FTP: ${{ secrets.FTP_SERVER != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +37,20 @@ jobs:
           mkdir -p _site
           cp -r index.html css js img data _site/
           rm -rf _site/data/.cache
+      # Syncs _site into the tidemaps.com web root. It only adds, updates and removes files it
+      # uploaded itself (tracked in .ftp-deploy-sync-state.json), so the other sites in
+      # public_html are never touched.
+      - name: Upload to tidemaps.com (GoDaddy)
+        if: env.HAS_FTP == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./_site/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || 'public_html/' }}
+          timeout: 120000
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

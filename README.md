@@ -63,3 +63,15 @@ The included GitHub Actions workflow (`.github/workflows/pages.yml`) pulls fresh
 When several stations would overlap on screen, only the one with the strongest current is drawn, so zooming out keeps the busiest water visible without clutter. This can be switched off under the layers button.
 
 Links can open a station at a time: `?s=ACT2201&t=2027-07-04T14:00`, or a view: `?ll=41.5,-71.35&z=11`.
+
+## Deploying to tidemaps.com (GoDaddy hosting)
+
+The workflow also uploads the built site over FTPS when these repository secrets are set
+(Settings → Secrets and variables → Actions):
+
+- `FTP_SERVER` — the hosting FTP host, e.g. `ftp.tidemaps.com`
+- `FTP_USERNAME` / `FTP_PASSWORD` — the cPanel FTP login
+- `FTP_SERVER_DIR` (optional) — web root relative to that login, default `public_html/`
+
+Only files the workflow uploaded itself are ever updated or removed, so the other sites in
+`public_html` are left alone.
