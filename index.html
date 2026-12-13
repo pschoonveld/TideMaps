@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TideMaps</title>
+<meta name="claude:search" content="TideMaps is a map of predicted tidal currents for US waters. Pick a date and slide through the day to see an arrow and speed at every NOAA current station, over satellite imagery or a nautical chart. Tap a station for its slack and max flood and ebb times, and add stations to a passage plan that works out arrival times and the current you will meet.">
+<meta name="description" content="Tidal current map for sailors: NOAA current predictions on satellite and nautical chart, with a passage planner.">
+<meta name="theme-color" content="#0b3b4f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="map" aria-label="Tidal current map"></div>
+
+<header id="top">
+  <a class="brand" href="./" aria-label="TideMaps home">Tide<b>Maps</b></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Find a station" autocomplete="off" aria-label="Find a station">
+    <ul id="results" hidden></ul>
+  </div>
+  <button id="layersBtn" class="icon" aria-label="Map layers" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Zm-7.6 8.2L2 12.4l10 5 10-5-2.4-1.2L12 15l-7.6-3.8Zm0 4.4L2 16.8l10 5 10-5-2.4-1.2L12 19.4l-7.6-3.8Z"/></svg>
+  </button>
+  <button id="tripBtn" class="icon" aria-label="Passage plan" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M6 3a3 3 0 0 0-1 5.8V21h2v-6h4.5l.5 2H20V7h-6l-.5-2H7.8A3 3 0 0 0 6 3Zm1 4h5l.5 2H18v6h-4.5l-.5-2H7V7Z"/></svg>
+    <span id="tripCount"></span>
+  </button>
+  <div id="layers" class="pop" hidden>
+    <p class="pop-h">Base map</p>
+    <label><input type="radio" name="base" value="sat" checked> Satellite</label>
+    <label><input type="radio" name="base" value="chart"> NOAA chart</label>
+    <label><input type="radio" name="base" value="both"> Chart over satellite</label>
+    <p class="pop-h">Arrows</p>
+    <label><input type="checkbox" id="declutter" checked> Show only the strongest nearby</label>
+  </div>
+</header>
+
+<button id="locate" class="icon fab" aria-label="Center on my location">
+  <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9 3h-2.1A7 7 0 0 0 13 5.1V3h-2v2.1A7 7 0 0 0 5.1 11H3v2h2.1a7 7 0 0 0 5.9 5.9V21h2v-2.1a7 7 0 0 0 5.9-5.9H21v-2Zm-9 6a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z"/></svg>
+</button>
+
+<section id="dock" aria-label="Date and time">
+  <div class="when">
+    <button id="dayPrev" class="icon sm" aria-label="Previous day">‹</button>
+    <label class="date">
+      <span id="dateLabel">Today</span>
+      <input id="date" type="date" aria-label="Date">
+    </label>
+    <button id="dayNext" class="icon sm" aria-label="Next day">›</button>
+    <output id="timeLabel" for="time">12:00 PM</output>
+    <button id="play" class="icon sm" aria-label="Play through the day">
+      <svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg>
+    </button>
+  </div>
+  <div class="slider">
+    <div id="tideStrip" aria-hidden="true"></div>
+    <input id="time" type="range" min="0" max="1430" step="10" value="720" aria-label="Time of day">
+    <div class="ticks" aria-hidden="true"><span>12a</span><span>3a</span><span>6a</span><span>9a</span><span>12p</span><span>3p</span><span>6p</span><span>9p</span><span>12a</span></div>
+  </div>
+  <div class="chips">
+    <button data-jump="now">Now</button>
+    <button data-step="-60">−1 h</button>
+    <button data-step="-10">−10 m</button>
+    <button data-step="10">+10 m</button>
+    <button data-step="60">+1 h</button>
+  </div>
+</section>
+
+<section id="sheet" class="sheet" hidden aria-live="polite">
+  <button class="close icon sm" data-close aria-label="Close">×</button>
+  <div id="sheetBody"></div>
+</section>
+
+<section id="trip" class="sheet" hidden>
+  <button class="close icon sm" data-close aria-label="Close">×</button>
+  <h2>Passage plan</h2>
+  <p class="hint">Add stations along your route from their cards, in order. Enter the distance of each leg and your speed to see when you reach each point and what the current is doing there.</p>
+  <div class="trip-in">
+    <label>Depart <input id="tripDepart" type="datetime-local"></label>
+    <label>Speed (kts) <input id="tripSpeed" type="number" min="1" max="30" step="0.5" value="6.5" inputmode="decimal"></label>
+  </div>
+  <ol id="legs"></ol>
+  <div class="trip-actions">
+    <button id="tripShift" data-shift="-60">Leave 1 h earlier</button>
+    <button id="tripShift2" data-shift="60">Leave 1 h later</button>
+    <button id="tripClear" class="ghost">Clear plan</button>
+  </div>
+</section>
+
+<div id="status" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

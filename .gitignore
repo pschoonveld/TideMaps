@@ -1,0 +1,6 @@
+data/.cache/
+node_modules/
+.DS_Store
+data/20*/
+data/stations.json
+data/meta.json

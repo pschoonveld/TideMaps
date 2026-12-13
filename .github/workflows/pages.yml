@@ -1,0 +1,48 @@
+# Builds a fresh year of NOAA current predictions and publishes the site to GitHub Pages.
+# Runs on every push to main and on the 1st of each month, so the data window keeps rolling forward.
+name: Build data and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pull NOAA predictions (this month through the same month next year)
+        run: node scripts/fetch-noaa.mjs --concurrency 6
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r index.html css js data _site/
+          rm -rf _site/data/.cache
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

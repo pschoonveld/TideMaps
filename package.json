@@ -1,0 +1,13 @@
+{
+  "name": "tidemaps",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Static tidal current map for sailors, built on NOAA CO-OPS predictions.",
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/fetch-noaa.mjs",
+    "serve": "npx --yes serve -l 8080 ."
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
