@@ -30,6 +30,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - id: month
+        run: echo "key=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      # NOAA responses are cached for the calendar month, so a code-only push rebuilds in minutes.
+      - uses: actions/cache@v4
+        with:
+          path: data/.cache
+          key: noaa-${{ steps.month.outputs.key }}-${{ hashFiles('scripts/fetch-noaa.mjs') }}
+          restore-keys: noaa-${{ steps.month.outputs.key }}-
       - name: Pull NOAA predictions (this month through the same month next year)
         run: node scripts/fetch-noaa.mjs --concurrency 6
       - name: Assemble site

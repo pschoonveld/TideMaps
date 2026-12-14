@@ -135,7 +135,7 @@ ul.ev li.past{opacity:.45}
   .leaflet-bottom.leaflet-right{right:0}
 }
 @media (max-width:759px){
-  .leaflet-control-zoom{display:none}
+  .leaflet-control-zoom,.leaflet-control-attribution,.leaflet-control-scale{display:none}
   .brand{padding:0 12px}
   .leaflet-bottom.leaflet-right{bottom:var(--dock-h,140px)}
 }
@@ -170,7 +170,7 @@ ul.ev li.past{opacity:.45}
   #layersBtn{margin-left:auto}
   .brand{font-size:19px;line-height:38px}
   #top .icon{width:40px;height:40px}
-  .leaflet-control-attribution{display:none}
+  .leaflet-control-attribution,.leaflet-control-scale{display:none}
   .sheet{bottom:auto;top:calc(52px + var(--safe-t));max-height:calc(100dvh - var(--dock-h,110px) - 60px)}
   .fab{bottom:calc(var(--dock-h,130px) + 10px)}
   .leaflet-bottom.leaflet-right{bottom:var(--dock-h,130px)}
