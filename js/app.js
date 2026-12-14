@@ -199,7 +199,8 @@ function syncDock() {
   const ds = dayStart(state.t);
   const today = dayStart(Date.now());
   const diff = Math.round((ds - today) / DAY);
-  $('#dateLabel').textContent = diff === 0 ? `Today, ${fmtDay(ds)}` : diff === 1 ? `Tomorrow, ${fmtDay(ds)}` : diff === -1 ? `Yesterday, ${fmtDay(ds)}` : fmtDay(ds);
+  const rel = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff === -1 ? 'Yesterday' : '';
+  $('#dateLabel').innerHTML = (rel ? `<span class="rel">${rel}, </span>` : '') + fmtDay(ds);
   dateInput.value = isoDate(ds);
   timeInput.value = Math.round((state.t - ds) / MIN);
   $('#timeLabel').textContent = fmtTime(state.t);

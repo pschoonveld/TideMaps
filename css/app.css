@@ -12,6 +12,8 @@
   --shadow:0 8px 28px rgba(4,25,34,.28);
   --safe-b:env(safe-area-inset-bottom,0px);
   --safe-t:env(safe-area-inset-top,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --safe-r:env(safe-area-inset-right,0px);
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -50,12 +52,16 @@ button{cursor:pointer}
 
 /* dock: date and time */
 #dock{position:fixed;z-index:1000;left:0;right:0;bottom:0;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:var(--shadow);padding:10px 14px calc(10px + var(--safe-b))}
-.when{display:flex;align-items:center;gap:8px}
-.date{position:relative;flex:1;display:flex;align-items:center;justify-content:center;height:40px;border-radius:12px;background:var(--chip);font:600 19px/1 'Barlow Condensed',sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden}
+.when{display:flex;align-items:center;gap:6px}
+.when .icon.sm{width:34px}
+.date{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:40px;border-radius:12px;background:var(--chip);font:700 24px/1 'Barlow Condensed',sans-serif;text-overflow:ellipsis;cursor:pointer;white-space:nowrap;overflow:hidden}
+.date .rel{font-weight:600}
+@media (max-width:419px){.date .rel{display:none}}
 .date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
-#timeLabel{flex:none;min-width:96px;text-align:center;font:700 30px/1 'Barlow Condensed',sans-serif;color:var(--magenta);font-variant-numeric:tabular-nums}
-.slider{position:relative;margin:10px 0 2px}
+#timeLabel{flex:none;min-width:0;padding:0 2px;text-align:center;font:700 24px/1 'Barlow Condensed',sans-serif;color:var(--magenta);font-variant-numeric:tabular-nums}
+.slider{margin:6px 0 2px}
+.track{position:relative}
 #tideStrip{height:26px;border-radius:8px;overflow:hidden;background:var(--chip)}
 #tideStrip svg{display:block;width:100%;height:100%}
 #time{position:absolute;left:0;right:0;top:-6px;width:100%;height:38px;margin:0;background:none;-webkit-appearance:none;appearance:none}
@@ -63,17 +69,18 @@ button{cursor:pointer}
 #time::-moz-range-track{height:38px;background:none}
 #time::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:38px;border-radius:3px;background:var(--magenta);box-shadow:0 0 0 3px var(--panel)}
 #time::-moz-range-thumb{width:6px;height:38px;border:0;border-radius:3px;background:var(--magenta);box-shadow:0 0 0 3px var(--panel)}
-.ref{position:absolute;left:6px;top:-1px;z-index:2;max-width:60%;border:0;background:none;padding:0 4px;font-size:11px;line-height:28px;color:var(--ink);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ref{display:block;margin:0 2px 4px;font:600 15px/1.2 'Barlow Condensed',sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ref:empty{display:none}
 .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px}
 .ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
 .chips{justify-content:space-between}
 .chips button,.trip-actions button{flex:none;height:36px;padding:0 12px;border:0;border-radius:18px;background:var(--chip);font-weight:600;font-size:15px;white-space:nowrap}
 .chips .accent{background:var(--magenta);color:#fff;margin-left:auto}
-.sponsor{display:flex;align-items:center;justify-content:center;gap:8px;height:30px;margin-top:6px;font-size:12px;color:var(--muted)}
-.sponsor a{display:flex;align-items:center;height:30px;color:var(--ink);font:600 15px/1 'Barlow Condensed',sans-serif;text-decoration:none;transition:opacity .4s}
+.sponsor{display:flex;align-items:center;justify-content:center;gap:8px;height:36px;margin-top:4px;font-size:12px;color:var(--muted)}
+.sponsor a{display:flex;align-items:center;height:36px;color:var(--ink);font:600 15px/1 'Barlow Condensed',sans-serif;text-decoration:none;transition:opacity .4s}
 .sponsor a.out{opacity:0}
-.sponsor img{height:26px;width:auto;max-width:150px;object-fit:contain;background:#fff;border-radius:4px;padding:2px 4px}
+.sponsor img{height:34px;width:auto;max-width:190px;object-fit:contain;background:#fff;border-radius:4px;padding:2px 4px}
 .ghost{background:none!important;color:var(--muted)}
 
 /* sheets */
@@ -132,5 +139,20 @@ ul.ev li.past{opacity:.45}
   .leaflet-control-zoom{display:none}
   .brand{padding:0 12px}
   .leaflet-bottom.leaflet-right{bottom:calc(176px + var(--safe-b))}
+}
+/* phones on their side: one wide, short dock with the step buttons beside the date */
+@media (orientation:landscape) and (max-height:540px){
+  #dock{left:max(8px,var(--safe-l,0px));right:max(8px,var(--safe-r,0px));width:auto;bottom:0;border-radius:18px 18px 0 0;padding:6px 12px calc(4px + var(--safe-b));display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+  .when{grid-column:1;grid-row:1}
+  .chips{grid-column:2;grid-row:1;padding-top:0;gap:4px}
+  .chips button{height:34px;padding:0 10px;font-size:14px}
+  .slider{grid-column:1/-1;margin:6px 0 0}
+  .sponsor{grid-column:1/-1;height:30px;margin-top:2px}
+  .sponsor a{height:30px}
+  .sponsor img{height:28px}
+  .sheet{bottom:auto;top:calc(60px + var(--safe-t));max-height:calc(100dvh - var(--dock-h,150px) - 72px)}
+  .fab{bottom:calc(var(--dock-h,150px) + 10px)}
+  .leaflet-bottom.leaflet-right{bottom:var(--dock-h,150px)}
+  .leaflet-control-zoom{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
