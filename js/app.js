@@ -240,12 +240,6 @@ $('#dayPrev').addEventListener('click', () => setTime(state.t - DAY));
 $('#dayNext').addEventListener('click', () => setTime(state.t + DAY));
 $('[data-jump=now]').addEventListener('click', () => setTime(Math.round(Date.now() / (10 * MIN)) * 10 * MIN));
 
-let playTimer = null;
-$('#play').addEventListener('click', () => {
-  if (playTimer) { clearInterval(playTimer); playTimer = null; $('#playIcon').setAttribute('d', 'M8 5v14l11-7z'); return; }
-  $('#playIcon').setAttribute('d', 'M7 5h4v14H7zM13 5h4v14h-4z');
-  playTimer = setInterval(() => setTime(state.t + 10 * MIN), 400);
-});
 
 // Strip under the time slider: the day's current curve at one reference station, so slack and
 // max times are visible while scrubbing. The reference only changes when you open a station
