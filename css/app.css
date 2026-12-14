@@ -48,6 +48,7 @@ button{cursor:pointer}
 .pop{position:absolute;top:52px;right:0;background:var(--panel);border-radius:14px;box-shadow:var(--shadow);padding:8px 16px 12px;width:250px}
 .pop label{display:flex;gap:10px;align-items:center;min-height:40px}
 .pop input{width:18px;height:18px;accent-color:var(--magenta)}
+.pop .credits{margin:8px 0 0;font-size:11px;line-height:1.35;color:var(--muted)}
 .pop-h{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .fab{position:fixed;z-index:999;right:8px;bottom:calc(var(--dock-h,150px) + 12px)}
 
@@ -149,8 +150,28 @@ ul.ev li.past{opacity:.45}
 /* phones on their side: one wide, short dock */
 @media (orientation:landscape) and (max-height:540px){
   #dock{left:max(8px,var(--safe-l));right:max(8px,var(--safe-r));width:auto;bottom:0;border-radius:18px 18px 0 0;padding:6px 12px calc(4px + var(--safe-b))}
-  .slider{margin:4px 0 0}
-  .sheet{bottom:auto;top:calc(60px + var(--safe-t));max-height:calc(100dvh - var(--dock-h,130px) - 72px)}
+  .slider{margin:2px 0 0}
+  .when{gap:4px}
+  .when .icon.sm{width:30px;height:30px;font-size:20px}
+  .when .icon.sm svg{width:18px;height:18px}
+  .date{height:30px;font-size:18px}
+  #timeLabel{font-size:18px}
+  .ref{font-size:13px;margin-bottom:2px}
+  #tideStrip{height:20px}
+  #time{top:-5px;height:30px}
+  #time::-webkit-slider-runnable-track{height:30px}
+  #time::-webkit-slider-thumb{height:30px}
+  #time::-moz-range-thumb{height:30px}
+  .ticks{font-size:10px;line-height:1;margin-top:1px}
+  .sponsor img{height:26px}
+  #dock{padding:4px 10px calc(2px + var(--safe-b))}
+  #top{top:calc(6px + var(--safe-t))}
+  #top .search{display:none}
+  #layersBtn{margin-left:auto}
+  .brand{font-size:19px;line-height:38px}
+  #top .icon{width:40px;height:40px}
+  .leaflet-control-attribution{display:none}
+  .sheet{bottom:auto;top:calc(52px + var(--safe-t));max-height:calc(100dvh - var(--dock-h,110px) - 60px)}
   .fab{bottom:calc(var(--dock-h,130px) + 10px)}
   .leaflet-bottom.leaflet-right{bottom:var(--dock-h,130px)}
   .leaflet-control-zoom{display:none}
