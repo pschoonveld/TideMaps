@@ -1,0 +1,37 @@
+# Pushing to the `test` branch publishes the code (no data pull) to tidemaps.com/test in about a minute.
+# The year of NOAA data already in public_html/test/data is left alone.
+name: Deploy test site
+
+on:
+  push:
+    branches: [test]
+  workflow_dispatch:
+
+concurrency:
+  group: test-site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site (code only)
+        run: |
+          mkdir -p _site
+          cp -r index.html css js img _site/
+      - name: Upload to tidemaps.com/test
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./_site/
+          server-dir: test/
+          state-name: .ftp-deploy-test-state.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+            data/**
