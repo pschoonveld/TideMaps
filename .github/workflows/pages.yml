@@ -36,8 +36,10 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: data/.cache
-          key: noaa-${{ steps.month.outputs.key }}-${{ hashFiles('scripts/fetch-noaa.mjs') }}
-          restore-keys: noaa-${{ steps.month.outputs.key }}-
+          key: noaa-${{ steps.month.outputs.key }}-${{ hashFiles('scripts/fetch-noaa.mjs') }}-${{ github.run_id }}
+          restore-keys: |
+            noaa-${{ steps.month.outputs.key }}-${{ hashFiles('scripts/fetch-noaa.mjs') }}-
+            noaa-${{ steps.month.outputs.key }}-
       - name: Pull NOAA predictions (this month through the same month next year)
         run: node scripts/fetch-noaa.mjs --concurrency 6
       - name: Assemble site
