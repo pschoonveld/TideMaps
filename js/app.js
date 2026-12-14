@@ -195,6 +195,15 @@ function flash(msg, ms = 2500) {
 
 // ---------- date and time dock ----------
 const dateInput = $('#date'), timeInput = $('#time');
+// The slider runs from 2 h before midnight to 2 h after the next one, so dragging past either end
+// carries on into the neighbouring day; on release it re-centres on whichever day you landed in.
+const PAD = 120;
+timeInput.min = -PAD; timeInput.max = 1440 - 10 + PAD;
+let sliderDay = null, dragging = false;
+for (const sp of document.querySelectorAll('.ticks span')) {
+  const i = [...sp.parentNode.children].indexOf(sp);
+  sp.style.left = ((i * 180 + PAD) / (1440 + 2 * PAD) * 100) + '%';
+}
 function syncDock() {
   const ds = dayStart(state.t);
   const today = dayStart(Date.now());
@@ -202,7 +211,10 @@ function syncDock() {
   const rel = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff === -1 ? 'Yesterday' : '';
   $('#dateLabel').innerHTML = (rel ? `<span class="rel">${rel}, </span>` : '') + fmtDay(ds);
   dateInput.value = isoDate(ds);
-  timeInput.value = Math.round((state.t - ds) / MIN);
+  if (!dragging || sliderDay == null) {
+    if (sliderDay !== ds) { sliderDay = ds; drawStrip(); }
+    timeInput.value = Math.round((state.t - ds) / MIN);
+  }
   $('#timeLabel').textContent = fmtTime(state.t);
 }
 function setTime(t, { pan } = {}) {
@@ -221,7 +233,9 @@ dateInput.addEventListener('change', () => {
   if (!dateInput.value) return;
   setTime(parseLocal(dateInput.value) + (state.t - dayStart(state.t)));
 });
-timeInput.addEventListener('input', () => setTime(dayStart(state.t) + timeInput.value * MIN));
+timeInput.addEventListener('input', () => { dragging = true; setTime(sliderDay + timeInput.value * MIN); });
+timeInput.addEventListener('change', () => { dragging = false; syncDock(); });
+timeInput.addEventListener('pointerup', () => { if (dragging) { dragging = false; syncDock(); } });
 $('#dayPrev').addEventListener('click', () => setTime(state.t - DAY));
 $('#dayNext').addEventListener('click', () => setTime(state.t + DAY));
 $('[data-jump=now]').addEventListener('click', () => setTime(Math.round(Date.now() / (10 * MIN)) * 10 * MIN));
@@ -253,22 +267,23 @@ function pickRef() {
 async function drawStrip() {
   const el = $('#tideStrip');
   const id = pickRef();
-  const d0 = dayStart(state.t);
+  const d0 = sliderDay ?? dayStart(state.t);
   const key = id + ':' + d0;
   if (!id || key === stripKey) return;
   stripKey = key;
   const ev = await Tides.eventsFor(id, d0 - DAY / 4, d0 + DAY * 1.25);
   if (stripKey !== key) return;
-  const W = 288, H = 26, mid = H / 2;
+  const W = (1440 + 2 * PAD) / 5, H = 26, mid = H / 2, x0 = PAD / 5, x1 = (PAD + 1440) / 5;
   let max = 0.5;
   const pts = [];
-  for (let i = 0; i <= W; i++) { const v = Tides.velocityFromEvents(ev, d0 + i * 5 * MIN) ?? 0; pts.push(v); max = Math.max(max, Math.abs(v)); }
+  for (let i = 0; i <= W; i++) { const v = Tides.velocityFromEvents(ev, d0 + (i * 5 - PAD) * MIN) ?? 0; pts.push(v); max = Math.max(max, Math.abs(v)); }
   const y = (v) => mid - (v / max) * (mid - 2);
   const area = (sign) => `M0 ${mid} ` + pts.map((v, i) => `L${i} ${y(sign * v > 0 ? v : 0).toFixed(1)}`).join(' ') + ` L${W} ${mid}Z`;
   const st = Tides.station(id);
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` +
     `<path d="${area(1)}" fill="var(--flood)" opacity=".55"/><path d="${area(-1)}" fill="var(--ebb)" opacity=".55"/>` +
-    `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="currentColor" opacity=".25" stroke-width=".5"/></svg>`;
+    `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="currentColor" opacity=".25" stroke-width=".5"/>` +
+    `<rect x="0" y="0" width="${x0}" height="${H}" fill="currentColor" opacity=".12"/><rect x="${x1}" y="0" width="${W - x1}" height="${H}" fill="currentColor" opacity=".12"/></svg>`;
   $('#refName').textContent = st.name;
   $('#refName').title = `Current curve at ${st.name}: flood above the line, ebb below. `;
   $('#refName').dataset.id = id;
