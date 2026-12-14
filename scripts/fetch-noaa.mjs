@@ -46,17 +46,38 @@ const ymd = (s) => s.replaceAll('-', '');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const cellOf = (lat, lng) => `${Math.floor(lat / CELL) * CELL}_${Math.floor(lng / CELL) * CELL}`;
 
-async function getJSON(url, tries = 4) {
+// NOAA starts answering 403 when a client asks too fast (it does this to GitHub's runners), so
+// every worker shares one pace: requests are spaced out, and a 403/429 pauses everyone before retrying.
+let nextSlot = 0, cooldownUntil = 0;
+const SPACING = Number(args.spacing || 150);
+async function waitTurn() {
+  for (;;) {
+    const now = Date.now();
+    const at = Math.max(nextSlot, cooldownUntil);
+    if (at <= now) { nextSlot = now + SPACING; return; }
+    await sleep(at - now);
+  }
+}
+async function getJSON(url, tries = 7) {
+  let last;
   for (let i = 0; i < tries; i++) {
+    await waitTurn();
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'tidemaps-data-builder' } });
       if (r.ok) return await r.json();
-      if (r.status < 500 && r.status !== 429) throw new Error(`HTTP ${r.status}`);
+      last = new Error(`HTTP ${r.status}`);
+      if (r.status === 403 || r.status === 429) {
+        cooldownUntil = Math.max(cooldownUntil, Date.now() + 15000 * 2 ** Math.min(i, 3));
+        continue;
+      }
+      if (r.status < 500) throw last;
     } catch (e) {
-      if (i === tries - 1) throw e;
+      last = e;
+      if (/^HTTP 4/.test(e.message)) throw e;
     }
     await sleep(1000 * 2 ** i);
   }
+  throw last;
 }
 
 // One entry per station: NOAA lists a station once per depth bin; keep the shallowest,
@@ -134,6 +155,13 @@ async function main() {
   console.log(`${stations.length} stations. Predictions ${start} to ${end}…`);
   const failed = await pool(stations, concurrency, fetchStation);
   if (failed.length) console.log(`${failed.length} stations had no predictions (skipped):`, failed.slice(0, 10));
+  // A handful of NOAA stations never return predictions; many more than that means NOAA was
+  // refusing us. Stop before writing, so the deploy keeps the data already on the site.
+  const maxFailed = Number(args['max-failed'] ?? 40);
+  if (failed.length > maxFailed) {
+    console.error(`Too many stations failed (${failed.length} > ${maxFailed}); not writing data.`);
+    process.exit(1);
+  }
 
   const ok = stations.filter((s) => s.result && s.result.events.length);
   // months in range

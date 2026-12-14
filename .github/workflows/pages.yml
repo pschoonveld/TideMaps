@@ -33,7 +33,7 @@ jobs:
       - id: month
         run: echo "key=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       # NOAA responses are cached for the calendar month, so a code-only push rebuilds in minutes.
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: data/.cache
           key: noaa-${{ steps.month.outputs.key }}-${{ hashFiles('scripts/fetch-noaa.mjs') }}-${{ github.run_id }}
@@ -41,7 +41,14 @@ jobs:
             noaa-${{ steps.month.outputs.key }}-${{ hashFiles('scripts/fetch-noaa.mjs') }}-
             noaa-${{ steps.month.outputs.key }}-
       - name: Pull NOAA predictions (this month through the same month next year)
-        run: node scripts/fetch-noaa.mjs --concurrency 6
+        id: pull
+        run: node scripts/fetch-noaa.mjs --concurrency 3
+      # Save what was fetched even when the pull stops early, so the next run picks up from there.
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data/.cache
+          key: noaa-${{ steps.month.outputs.key }}-${{ hashFiles('scripts/fetch-noaa.mjs') }}-${{ github.run_id }}
       - name: Assemble site
         run: |
           mkdir -p _site
@@ -51,7 +58,24 @@ jobs:
       # uploaded itself (tracked in .ftp-deploy-sync-state.json), so the other sites in
       # public_html are never touched.
       - name: Upload to tidemaps.com (GoDaddy)
+        id: ftp
         if: env.HAS_FTP == 'true'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./_site/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          timeout: 120000
+      # GoDaddy's FTP server sometimes times out the first connection; wait and try once more.
+      - name: Wait before retrying the upload
+        if: steps.ftp.outcome == 'failure'
+        run: sleep 60
+      - name: Upload to tidemaps.com (GoDaddy), second try
+        if: steps.ftp.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
