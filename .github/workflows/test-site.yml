@@ -20,7 +20,7 @@ jobs:
       - name: Assemble site (code only)
         run: |
           mkdir -p _site
-          cp -r index.html css js img _site/
+          cp -r index.html favicon.ico css js img _site/
       - name: Upload to tidemaps.com/test
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
