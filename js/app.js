@@ -326,11 +326,11 @@ async function renderStation(id, full) {
     `<div class="now">${nowLine}<span class="meta">${esc(st.id)}${st.depth ? ` · ${esc(st.depth)} ft` : ''} · fl ${st.flood ?? '–'}° eb ${st.ebb ?? '–'}°</span></div>` +
     curve +
     `<p class="evh">${fmtDay(d0)} · times ${tzName(d0)}</p><ul class="ev">${cells}</ul>` +
-    `<div class="row"><button class="primary" id="tripToggle">${inTrip ? '− Plan' : '+ Plan'}</button>` +
+    `<div class="row">${FEATURE_TRIP ? `<button class="primary" id="tripToggle">${inTrip ? '− Plan' : '+ Plan'}</button>` : ''}` +
     `<a href="https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=${encodeURIComponent(st.id)}_${encodeURIComponent(st.bin)}" target="_blank" rel="noopener">NOAA</a>` +
     `<button id="copyLink">Copy link</button></div>`;
 
-  $('#tripToggle').addEventListener('click', () => { toggleTrip(id); renderStation(id); });
+  $('#tripToggle')?.addEventListener('click', () => { toggleTrip(id); renderStation(id); });
   $('#copyLink').addEventListener('click', async () => {
     const u = new URL(location.href.split('?')[0].split('#')[0]);
     u.searchParams.set('s', id);
@@ -359,6 +359,9 @@ for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('c
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheets(); });
 
 // ---------- passage plan ----------
+// Passage plan is switched off for now; set to true to bring back the + Plan button and trip sheet.
+const FEATURE_TRIP = false;
+if (!FEATURE_TRIP) $('#tripBtn').hidden = true;
 const tripLine = L.polyline([], { color: '#c2187a', weight: 3, dashArray: '6 6', interactive: false }).addTo(map);
 function nmBetween(a, b) { return map.distance([a.lat, a.lng], [b.lat, b.lng]) / 1852; }
 
@@ -378,7 +381,7 @@ function toggleTrip(id) {
 function updateTripUI() {
   const legs = state.trip.legs;
   $('#tripCount').textContent = legs.length || '';
-  tripLine.setLatLngs(legs.map((l) => Tides.station(l.id)).filter(Boolean).map((s) => [s.lat, s.lng]));
+  if (FEATURE_TRIP) tripLine.setLatLngs(legs.map((l) => Tides.station(l.id)).filter(Boolean).map((s) => [s.lat, s.lng]));
   save();
 }
 
