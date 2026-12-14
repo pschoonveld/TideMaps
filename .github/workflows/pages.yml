@@ -45,7 +45,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -r index.html css js img data _site/
+          cp -r index.html favicon.ico css js img data _site/
           rm -rf _site/data/.cache
       # Syncs _site into the tidemaps.com web root. It only adds, updates and removes files it
       # uploaded itself (tracked in .ftp-deploy-sync-state.json), so the other sites in
