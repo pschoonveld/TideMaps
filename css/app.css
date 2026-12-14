@@ -48,7 +48,7 @@ button{cursor:pointer}
 .pop label{display:flex;gap:10px;align-items:center;min-height:40px}
 .pop input{width:18px;height:18px;accent-color:var(--magenta)}
 .pop-h{margin:8px 0 0;font-size:13px;color:var(--muted)}
-.fab{position:fixed;z-index:999;right:8px;bottom:calc(196px + var(--safe-b))}
+.fab{position:fixed;z-index:999;right:8px;bottom:calc(var(--dock-h,150px) + 12px)}
 
 /* dock: date and time */
 #dock{position:fixed;z-index:1000;left:0;right:0;bottom:0;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:var(--shadow);padding:10px 14px calc(10px + var(--safe-b))}
@@ -59,7 +59,7 @@ button{cursor:pointer}
 @media (max-width:419px){.date .rel{display:none}}
 .date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
-#timeLabel{flex:none;min-width:0;padding:0 2px;text-align:center;font:700 24px/1 'Barlow Condensed',sans-serif;color:var(--magenta);font-variant-numeric:tabular-nums}
+#timeLabel{flex:none;border:0;background:none;cursor:pointer;min-width:0;padding:0 2px;text-align:center;font:700 24px/1 'Barlow Condensed',sans-serif;color:var(--magenta);font-variant-numeric:tabular-nums}
 .slider{margin:6px 0 2px}
 .track{position:relative}
 #tideStrip{height:26px;border-radius:8px;overflow:hidden;background:var(--chip)}
@@ -73,10 +73,7 @@ button{cursor:pointer}
 .ref:empty{display:none}
 .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px}
 .ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
-.chips{justify-content:space-between}
-.chips button,.trip-actions button{flex:none;height:36px;padding:0 12px;border:0;border-radius:18px;background:var(--chip);font-weight:600;font-size:15px;white-space:nowrap}
-.chips .accent{background:var(--magenta);color:#fff;margin-left:auto}
+.trip-actions button{flex:none;height:36px;padding:0 12px;border:0;border-radius:18px;background:var(--chip);font-weight:600;font-size:15px;white-space:nowrap}
 .sponsor{display:flex;align-items:center;justify-content:center;gap:8px;height:36px;margin-top:4px;font-size:12px;color:var(--muted)}
 .sponsor a{display:flex;align-items:center;height:36px;color:var(--ink);font:600 15px/1 'Barlow Condensed',sans-serif;text-decoration:none;transition:opacity .4s}
 .sponsor a.out{opacity:0}
@@ -132,27 +129,29 @@ ul.ev li.past{opacity:.45}
 @media (min-width:760px){
   #dock{left:12px;right:auto;bottom:12px;width:440px;border-radius:18px}
   .sheet{left:auto;right:12px;bottom:auto;top:calc(64px + var(--safe-t));width:400px;max-height:calc(100dvh - 80px);border-radius:18px}
-  .fab{bottom:calc(220px + var(--safe-b));right:12px;left:auto}
+  .fab{bottom:calc(var(--dock-h,150px) + 24px);right:12px;left:auto}
   .leaflet-bottom.leaflet-right{right:0}
 }
 @media (max-width:759px){
   .leaflet-control-zoom{display:none}
   .brand{padding:0 12px}
-  .leaflet-bottom.leaflet-right{bottom:calc(176px + var(--safe-b))}
+  .leaflet-bottom.leaflet-right{bottom:var(--dock-h,140px)}
 }
-/* phones on their side: one wide, short dock with the step buttons beside the date */
-@media (orientation:landscape) and (max-height:540px){
-  #dock{left:max(8px,var(--safe-l,0px));right:max(8px,var(--safe-r,0px));width:auto;bottom:0;border-radius:18px 18px 0 0;padding:6px 12px calc(4px + var(--safe-b));display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+/* wide layouts: sponsor stacked to the right of the date and time */
+@media (min-width:760px), (orientation:landscape) and (max-height:540px){
+  #dock{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
   .when{grid-column:1;grid-row:1}
-  .chips{grid-column:2;grid-row:1;padding-top:0;gap:4px}
-  .chips button{height:34px;padding:0 10px;font-size:14px}
-  .slider{grid-column:1/-1;margin:6px 0 0}
-  .sponsor{grid-column:1/-1;height:30px;margin-top:2px}
-  .sponsor a{height:30px}
-  .sponsor img{height:28px}
-  .sheet{bottom:auto;top:calc(60px + var(--safe-t));max-height:calc(100dvh - var(--dock-h,150px) - 72px)}
-  .fab{bottom:calc(var(--dock-h,150px) + 10px)}
-  .leaflet-bottom.leaflet-right{bottom:var(--dock-h,150px)}
+  .sponsor{grid-column:2;grid-row:1;flex-direction:column;gap:2px;height:auto;margin:0;font-size:11px;line-height:1}
+  .slider{grid-column:1/-1}
+}
+@media (min-width:760px){ #dock{width:620px} }
+/* phones on their side: one wide, short dock */
+@media (orientation:landscape) and (max-height:540px){
+  #dock{left:max(8px,var(--safe-l));right:max(8px,var(--safe-r));width:auto;bottom:0;border-radius:18px 18px 0 0;padding:6px 12px calc(4px + var(--safe-b))}
+  .slider{margin:4px 0 0}
+  .sheet{bottom:auto;top:calc(60px + var(--safe-t));max-height:calc(100dvh - var(--dock-h,130px) - 72px)}
+  .fab{bottom:calc(var(--dock-h,130px) + 10px)}
+  .leaflet-bottom.leaflet-right{bottom:var(--dock-h,130px)}
   .leaflet-control-zoom{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

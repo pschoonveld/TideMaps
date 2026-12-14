@@ -224,7 +224,6 @@ dateInput.addEventListener('change', () => {
 timeInput.addEventListener('input', () => setTime(dayStart(state.t) + timeInput.value * MIN));
 $('#dayPrev').addEventListener('click', () => setTime(state.t - DAY));
 $('#dayNext').addEventListener('click', () => setTime(state.t + DAY));
-for (const b of document.querySelectorAll('[data-step]')) b.addEventListener('click', () => setTime(state.t + b.dataset.step * MIN));
 $('[data-jump=now]').addEventListener('click', () => setTime(Math.round(Date.now() / (10 * MIN)) * 10 * MIN));
 
 let playTimer = null;
